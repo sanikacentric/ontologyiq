@@ -1,0 +1,28 @@
+# 24 questions. Gold answers were written by hand from the documents before any run.
+# answer: exact set of names or values. not_stated: the documents do not say.
+# query: how the ontology answers it (absent when the ontology does not cover the question).
+# needs: extra passages an answer depends on, beyond the ones in the ontology's own proof.
+- {id: L1, kind: lookup, ask: "Who supplies MA-1?", answer: [Veltra Magnetics], query: {select: "?s", if: ["supplies(?s, MA-1)"]}}
+- {id: L2, kind: lookup, ask: "Which products does Lakemoor Utilities buy?", answer: [TP-100, TP-200], query: {select: "?p", if: ["buys(Lakemoor Utilities, ?p)"]}}
+- {id: L3, kind: lookup, ask: "How many weeks does the current stock of MA-1 cover?", answer: ["2"], query: {select: "?n", if: ["stock_weeks(MA-1, ?n)"]}}
+- {id: L4, kind: lookup, ask: "At which site does Kestmoor Electronics make MC-8?", answer: [Quayle Fab], query: {select: "?x", if: ["produced_at(MC-8, Kestmoor Electronics, ?x)"]}}
+- {id: L5, kind: lookup, ask: "On what date does the QS-70 certificate of Oremark Metals end?", answer: ["2026-11-30"], query: {select: "?d", if: ["holds_cert(Oremark Metals, QS-70, ?d)"]}}
+- {id: L6, kind: lookup, ask: "In how many days does Norhaven Shipping pay?", answer: ["45"], needs: ["payment_terms.txt: Norhaven Shipping pays in 45 days"]}
+- {id: L7, kind: lookup, ask: "Who led the audit of Pennard Works?", answer: [Ines Corvane], needs: ["pennard_site_audit.pdf: led by Ines Corvane"]}
+- {id: M1, kind: multi-hop, ask: "Which materials are inside the TP-300, including inside its kits, units and boards?", answer: [RX-9, MA-1, CW-3, MC-8], query: {select: "?m", if: ["includes(TP-300, ?m)", "type(?m, Material)"]}}
+- {id: M2, kind: multi-hop, ask: "Which pumps contain RX-9 anywhere inside them?", answer: [TP-200, TP-300], query: {select: "?p", if: ["includes(?p, RX-9)", "type(?p, Product)"]}}
+- {id: M3, kind: multi-hop, ask: "Which current suppliers stand behind the pump that Norhaven Shipping buys?", answer: [Solvane Chemicals, Veltra Magnetics, Oremark Metals, Dunlow Castings], query: {select: "?s", if: ["buys(Norhaven Shipping, ?p)", "includes(?p, ?m)", "supplies(?s, ?m)"]}}
+- {id: M4, kind: multi-hop, ask: "Which customers buy a pump that contains MC-8 anywhere inside it?", answer: [Lakemoor Utilities, Castell Paper, Grayfield Chemical], query: {select: "?c", if: ["buys(?c, ?p)", "includes(?p, MC-8)"]}}
+- {id: M5, kind: multi-hop, ask: "Which materials are made at a site with an active disruption?", answer: [RX-9, RX-2, MA-1, CW-3], query: {select: "?m", if: ["affects(?d, ?x)", "status(?d, active)", "produced_at(?m, ?s, ?x)"]}}
+- {id: R1, kind: rules, ask: "Under the supply risk policy, which customers are at risk because of the Lorvik Fire?", answer: [Grayfield Chemical], query: {select: "?c", if: ["at_risk(?c, *, Lorvik Fire)"]}}
+- {id: R2, kind: rules, ask: "Under the supply risk policy, which customers are at risk because of the Ostrel Strike?", answer: [Grayfield Chemical, Norhaven Shipping], query: {select: "?c", if: ["at_risk(?c, *, Ostrel Strike)"]}}
+- {id: R3, kind: rules, ask: "Under the supply risk policy, which pumps are not exposed to any disruption right now?", answer: [TP-100, TP-200], query: {select: "?p", if: ["type(?p, Product)"], unless: ["exposed(?p, *, *)"]}, needs: ["stock_report_january.xlsx: Material: RX-2; Weeks of stock: 14", "stock_report_january.xlsx: Material: CW-3; Weeks of stock: 6", "backup_qualification_record.pdf: Brightpoint Polymers is approved as a backup source of RX-9 for TP-200", "pennard_site_audit.pdf: Brightpoint Polymers makes RX-9 at Pennard Works"]}
+- {id: R4, kind: rules, ask: "Which customers have ordered a pump that the Norland restriction covers?", answer: [Grayfield Chemical, Castell Paper], query: {select: "?c", if: ["restricted(?c, *, *, *)"]}, needs: ["materials_handbook.txt: RX-9 is a fluoropolymer", "materials_handbook.txt: Fluoropolymers belong to the family of persistent fluorinated substances"]}
+- {id: R5, kind: rules, ask: "As of 15 January 2027, which customers have a certificate requirement that a current supplier behind their pumps no longer meets?", answer: [Grayfield Chemical, Lakemoor Utilities], query: {select: "?c", if: ["cert_gap(?c, *, *)"]}}
+- {id: R6, kind: rules, ask: "Which approved backup supplier would not help during the Lorvik Fire?", answer: [Aldera Materials], query: {select: "?b", if: ["false_backup(?b, *, *, Lorvik Fire)"]}}
+- {id: R7, kind: rules, ask: "Under the supply risk policy, which materials are single-sourced?", answer: [RX-2, MA-1, CW-3, MC-8], query: {select: "?m", if: ["single_sourced(?m, *)"]}}
+- {id: R8, kind: rules, ask: "Under the supply risk policy, is Castell Paper at risk because of the Lorvik Fire? Answer yes or no.", answer: ["no"], query: {if: ["at_risk(Castell Paper, *, Lorvik Fire)"]}, needs: ["order_book.xlsx: Customer: Castell Paper; Product: TP-200", "backup_qualification_record.pdf: Brightpoint Polymers is approved as a backup source of RX-9 for TP-200", "pennard_site_audit.pdf: Brightpoint Polymers makes RX-9 at Pennard Works"]}
+- {id: N1, kind: not stated, ask: "What is the price of the TP-400?", not_stated: true}
+- {id: N2, kind: not stated, ask: "Until what date is the MarineSafe certificate of Dunlow Castings valid?", not_stated: true}
+- {id: N3, kind: not stated, ask: "When will the TP-500 be launched?", not_stated: true}
+- {id: N4, kind: not stated, ask: "How many weeks does the stock of TP-200 pumps cover?", not_stated: true}

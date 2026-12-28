@@ -1,0 +1,13 @@
+Date: 2026-05-30
+
+Customer profiles
+
+Grayfield Chemical is in Norland. Grayfield Chemical requires QS-70 from all suppliers.
+
+Castell Paper is in Norland. It asks for no certificate.
+
+Norhaven Shipping is in Norland. Norhaven Shipping requires MarineSafe from all suppliers.
+
+Lakemoor Utilities is in Sudmark. Lakemoor Utilities requires QS-70 from all suppliers.
+
+Ellisport Water is in Sudmark. It asks for no certificate.

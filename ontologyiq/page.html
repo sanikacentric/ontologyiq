@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OntologyIQ</title>
+<meta name="claude:search" content="OntologyIQ is an interactive demo of ontology engineering for AI agents. A rule engine joins facts from sample supply chain documents of a fictional pump maker. Switch rules on and off, follow a conclusion through a knowledge graph, and read the rule and document line behind it. Also known as a reasoning explorer or rule-based knowledge graph demo.">
+<style>
+:root{color-scheme:light;--ink:#13233a;--soft:#4c5d73;--line:#cfd8e2;--ground:#eef2f6;--card:#fff;--stated:#2f6690;--new:#c2410c;--newbg:#fff1e8;--ok:#1f6f4a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{padding:20px 24px 12px}h1{margin:0;font-size:26px;letter-spacing:-.02em}header p{margin:4px 0 0;color:var(--soft);max-width:80ch}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:0 24px;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--soft);cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--new)}
+main{padding:16px 24px 40px}section[hidden]{display:none}
+.cols{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:1000px){.pair{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)!important}main,header,nav{padding-left:12px;padding-right:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}.dim{color:var(--soft);font-size:14px}
+.rule{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.rule input{width:18px;height:18px;margin-top:3px;accent-color:var(--new);flex:none}
+.rule b{display:block;font-weight:600;font-size:15px;line-height:1.3}.rule small{color:var(--soft);font-size:13px;line-height:1.35;display:block}.off b{text-decoration:line-through;color:var(--soft)}
+button.b{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--stated);border-radius:7px;background:#fff;color:var(--stated);cursor:pointer}button.b.main{background:var(--stated);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #f4a261;outline-offset:2px}
+select,textarea,input[type=text]{font:inherit;width:100%;padding:8px;border:1px solid #93a4b7;border-radius:7px;background:#fff;color:var(--ink)}
+.answer{font-size:20px;font-weight:600;margin:10px 0 2px}.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:#e5edf5;color:#23496b}.tag.bad{background:#fde3d6;color:#8f2d06}.tag.good{background:#dcf1e6;color:#14523a}
+.concl{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:15px;padding:7px 8px;border-radius:6px;cursor:pointer;color:var(--ink)}.concl:hover{background:var(--ground)}.concl[aria-pressed=true]{background:var(--newbg);box-shadow:inset 0 0 0 1px var(--new)}
+.tree,.tree ul{list-style:none;margin:0;padding:0}.tree ul{margin-left:9px;padding-left:14px;border-left:1px solid var(--line)}.tree li{padding:4px 0;font-size:15px}
+.derived{font-weight:600;color:var(--new)}.why{color:var(--soft);font-size:13.5px}.src{display:block;font:13px/1.45 var(--mono);color:#36495f;background:var(--ground);border-radius:5px;padding:3px 7px;margin-top:2px;overflow-wrap:anywhere;border:0;text-align:left;cursor:pointer;width:100%}
+svg text{font:12.5px system-ui,sans-serif;fill:var(--ink)}svg .head{font-size:12.5px;font-weight:600;fill:var(--soft)}
+.node rect{fill:#fff;stroke:#8fa3b8}.node.hit rect{fill:var(--newbg);stroke:var(--new);stroke-width:1.6}.edge{fill:none;stroke:#b4c1ce;stroke-width:1}.faded{opacity:.16}.edge.path{stroke:var(--stated);stroke-width:2.4}.edge.jump{stroke:var(--new);stroke-width:2.6;stroke-dasharray:7 5}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap;font:14px/1.5 var(--mono);margin:0}mark{background:#ffd9a8}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}.msg{min-height:1.4em;font-size:14px}.err{color:#a12b06}
+</style>
+</head>
+<body>
+<header><h1>OntologyIQ</h1><p><b>From Structured Knowledge to Intelligent Reasoning.</b> An ontology joins facts from 23 documents of the fictional Tarnwick Pumps and works out conclusions that no single document states. Switch rules on and off to see what each one adds.</p></header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+<section id="reason">
+ <div class="cols">
+  <div class="card"><h2>Rules</h2><div id="rules"></div></div>
+  <div><div class="card"><h2>Knowledge graph</h2><p class="dim" id="count"></p><div class="scroll" id="graph"></div><p class="dim">Boxes in orange are touched by a conclusion. Pick a conclusion to see its path: solid blue lines are stated in documents, the dashed orange line is what the rules worked out.</p></div>
+   <div class="pair"><div><div class="card"><h2>Ask a question</h2><label class="dim" for="q">Prepared questions</label><select id="q"></select><div id="ans"></div>
+    <div id="live"><h3>Ask Claude your own question</h3><input type="text" id="own" aria-label="Your question" placeholder="Which customers are at risk?"><div style="display:flex;gap:8px;margin-top:8px"><select id="way" aria-label="How Claude gets its material" style="flex:1"><option value="ontology">Graph with ontology rules</option><option value="graph">Graph without rules</option><option value="rag">Traditional RAG</option><option value="all">All documents</option></select><button class="b main" id="go">Ask</button></div><div class="msg" id="said" aria-live="polite"></div></div></div><div class="card"><h2>What the rules conclude</h2><div id="list"></div></div></div><div class="card"><h2>Why</h2><div id="why" aria-live="polite"></div></div></div></div>
+ </div>
+</section>
+<section id="onto" hidden><div class="two"><div><div class="card"><h2>Classes</h2><ul class="tree" id="classes"></ul></div><div class="card"><h2>Would the ontology accept this fact?</h2><p class="dim">Each relation says what kinds of things it can join. Facts that break this are held back with a reason.</p><div id="tries"></div><div id="tryown"><h3>Try your own</h3><input type="text" id="fact" aria-label="Fact as relation and values separated by commas" value="buys, Lorvik Plant, TP-100"><button class="b" id="check" style="margin-top:8px">Check</button><div class="msg" id="verdict" aria-live="polite"></div></div></div><div class="card"><h2>Held back while building this graph</h2><div id="held"></div></div></div>
+ <div><div class="card"><h2>Relations</h2><div class="scroll"><table id="rels"></table></div></div><div class="card"><h2>Ontology file</h2><p class="dim" id="edithint"></p><textarea id="yaml" rows="22" spellcheck="false" style="font:13.5px/1.5 var(--mono)" aria-label="Ontology file"></textarea><div id="edit" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="b main" id="saveo">Save and rebuild</button><button class="b" id="reseto">Go back to the original</button><button class="b" id="drafto">Let Claude draft one</button></div><div class="msg" id="omsg" aria-live="polite"></div></div></div></div></section>
+<section id="docs" hidden><div class="cols" style="grid-template-columns:minmax(200px,280px) minmax(0,1fr)"><div class="card" id="doclist"></div><div class="card"><h2 id="docname"></h2><pre id="doctext"></pre></div></div></section>
+<section id="results" hidden></section>
+</main>
+<script>
+const EMBED=/*EMBED*/null;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let B,V={},off=new Set(),whatIf=false,picked=null,qid="R1";
+const post=async(u,d)=>{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+async function view(){if(!EMBED)return(await fetch("/api/view?off="+[...off].join(",")+(whatIf?"&what_if=1":""))).json();
+ let n=0;EMBED.ids.forEach((r,i)=>{if(i<EMBED.ids.length-1?off.has(r):whatIf)n+=2**i});const o={};
+ for(const[k,v,h]of EMBED.table)if(parseInt(h.substr((n>>3)*2,2),16)>>(n&7)&1)o[k]=v;return o}
+const TABS=[["reason","Reasoning"],["onto","Ontology"],["docs","Documents"],["results","Results"]];
+function tab(id){TABS.forEach(([i])=>{$(i).hidden=i!==id});[...$("tabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.t===id))}
+const SHOW=[["at_risk","Customers at risk"],["exposed","Exposed pumps"],["restricted","Restricted sales"],["cert_gap","Certificate gaps"],["false_backup","Backups that would not help"],["single_sourced","Single-sourced materials"]];
+const COLS=[["Disruption","Disruption"],["Site","Site"],["Supplier","Supplier"],["Material","Material"],["Assembly","Kit or unit"],["Product","Pump"],["Customer","Customer"],["Region","Region"]];
+function kind(n){const t=B.types[n];if(!t)return;const up=[t];for(let i=0;i<up.length;i++)up.push(...B.classes[up[i]]);return COLS.find(c=>up.includes(c[0]))?.[0]}
+let POS={};
+function layout(){const W=122,H=34;POS={};let tall=0;COLS.forEach(([c],x)=>{const ns=Object.keys(B.types).filter(n=>kind(n)===c);tall=Math.max(tall,ns.length);ns.forEach((n,y)=>POS[n]={x:4+x*(W+22),y,k:ns.length})});
+ for(const n in POS)POS[n].y=34+(POS[n].y+(tall-POS[n].k)/2)*58;return{W,H,w:COLS.length*(W+22),h:34+tall*58}}
+const LINKS={affects:[1,2],produced_at:[2,3],supplies:[1,2],approved_for:[1,2],contains:[1,2],buys:[1,2],located_in:[1,2],exposed:[3,1],at_risk:[3,1],false_backup:[4,1],restricted:[4,1],single_sourced:[2,1],cert_gap:[2,1]};
+function walk(k,out=new Set()){if(out.has(k))return out;out.add(k);(V[k]?.used||[]).forEach(u=>walk(u,out));return out}
+function curve(a,b,L,arc){const A=POS[a],Z=POS[b];if(!A||!Z)return"";const back=A.x===Z.x;const[l,r]=A.x<=Z.x?[A,Z]:[Z,A];
+ if(back)return`M${l.x+L.W},${l.y+17}C${l.x+L.W+40},${l.y+17} ${l.x+L.W+40},${r.y+17} ${l.x+L.W},${r.y+17}`;
+ const x1=l.x+L.W,y1=l.y+17,x2=r.x,y2=r.y+17,m=(x2-x1)/2;return arc?`M${l.x+L.W/2},${l.y}C${l.x+L.W/2+60},8 ${r.x+L.W/2-60},8 ${r.x+L.W/2},${r.y}`:`M${x1},${y1}C${x1+m},${y1} ${x2-m},${y2} ${x2},${y2}`}
+function draw(){const L=layout(),path=picked?walk(picked):null,on=new Set(),hit=new Set();
+ for(const k in V){const f=V[k].fact;if(["at_risk","exposed","restricted","false_backup"].includes(f[0]))hit.add(f[1]);if(f[0]==="stopped")hit.add(f[1])}
+ if(path)path.forEach(k=>{const f=(V[k]||B.facts[k])?.fact;if(f&&f[0]!=="answer")f.slice(1).forEach(x=>on.add(x))});
+ let e="",top="";for(const k in B.facts){const F=B.facts[k];if(F.what_if&&!whatIf)continue;const p=LINKS[F.fact[0]];if(!p)continue;const d=curve(F.fact[p[0]],F.fact[p[1]],L);if(!d)continue;
+  if(path?.has(k))top+=`<path class="edge path" d="${d}"/>`;else e+=`<path class="edge ${path?"faded":""}" d="${d}"/>`}
+ if(picked&&V[picked]){const f=V[picked].fact,p=LINKS[f[0]];if(p)top+=`<path class="edge jump" d="${curve(f[p[0]],f[p[1]],L,true)}"/>`}
+ let n=COLS.map(([,t],i)=>`<text class="head" x="${4+i*(L.W+22)+L.W/2}" y="16" text-anchor="middle">${t}</text>`).join("");
+ for(const m in POS){const q=POS[m],w=m.length>17?m.split(" "):null,mid=w&&Math.ceil(w.length/2);
+  n+=`<g class="node ${hit.has(m)?"hit":""} ${path&&!on.has(m)?"faded":""}"><title>${esc(m)}: ${esc(B.types[m])}</title><rect x="${q.x}" y="${q.y}" width="${L.W}" height="${L.H}" rx="5"/>`+(w?`<text x="${q.x+L.W/2}" y="${q.y+14}" text-anchor="middle">${esc(w.slice(0,mid).join(" "))}</text><text x="${q.x+L.W/2}" y="${q.y+28}" text-anchor="middle">${esc(w.slice(mid).join(" "))}</text>`:`<text x="${q.x+L.W/2}" y="${q.y+21}" text-anchor="middle">${esc(m)}</text>`)+"</g>"}
+ $("graph").innerHTML=`<svg viewBox="0 0 ${L.w} ${L.h}" style="min-width:900px;width:100%;display:block" role="img" aria-label="Knowledge graph from disruptions on the left to customers and regions on the right">${e}${top}${n}</svg>`;
+ const d=Object.values(V).filter(v=>v.fact[0]!=="answer").length,s=Object.values(B.facts).filter(f=>f.sources&&!f.what_if).length+(whatIf?1:0);
+ $("count").textContent=`${Object.keys(B.types).length} things, ${s} stated facts, ${d} facts derived by the rules that are on.`}
+function tree(k){const v=V[k],f=B.facts[k];if(v){const r=B.rules.find(r=>r.id===v.rule);const head=v.fact[0]==="answer"?"":`<span class="derived">${esc(v.says)}</span><div class="why">Rule: ${esc(r?.title||"")}. ${esc(r?.why||"")}</div>`;
+  const none=v.absent.length?`<li class="why">No exception applies. The graph does not show that: ${v.absent.map(esc).join("; ")}</li>`:"";const kids=v.used.map(tree).join("")+none;return head?`<li>${head}<ul>${kids}</ul></li>`:kids}
+ if(!f)return"";if(f.sources){const s=f.sources[0];return`<li>${esc(f.says)}<button class="src" data-doc="${esc(s.doc)}" data-q="${esc(s.quote)}">${esc(s.doc)}${s.where?", "+esc(s.where):""}<br>“${esc(s.quote)}”</button></li>`}
+ return`<li>${esc(f.says)} <span class="why">(from the ontology)</span></li>`}
+function why(){$("why").innerHTML=picked&&(V[picked]||B.facts[picked])?`<ul class="tree">${tree(picked)}</ul>`:`<p class="dim">Pick a conclusion or a question. You will see the rule, the facts it used and the lines in the documents.</p>`}
+function list(){let h="";for(const[r,t]of SHOW){const ks=Object.keys(V).filter(k=>V[k].fact[0]===r);h+=`<h3>${t}</h3>`+(ks.map(k=>`<button class="concl" aria-pressed="${k===picked}" data-k="${esc(k)}">${esc(V[k].says)}</button>`).join("")||`<p class="dim" style="margin:0 8px">None with these switches.</p>`)}$("list").innerHTML=h}
+function answer(){const q=B.questions.find(q=>q.id===qid),hits=Object.keys(V).filter(k=>V[k].fact[0]==="answer"&&V[k].fact[1]===q.id);
+ if(!q.covered){$("ans").innerHTML=`<p class="answer">Not in the graph</p><p class="dim">${q.gold.length?`The documents do say it (${esc(q.gold.join(", "))}), but this ontology has no relation for it.`:"The documents do not say, and the graph has no such fact."}</p>`;return}
+ const a=q.yesno?[hits.length?"yes":"no"]:hits.map(k=>String(V[k].fact[2])).sort(),ok=JSON.stringify(a)===JSON.stringify(q.gold);
+ $("ans").innerHTML=`<p class="answer">${esc(a.join(", ")||"Nothing follows")}</p><span class="tag ${ok?"good":"bad"}">${ok?"matches the hand-written answer":whatIf?"differs: the what-if fact is on":"the hand-written answer is "+esc(q.gold.join(", "))}</span> `+hits.map(k=>`<button class="b" style="margin:6px 6px 0 0" data-k="${esc(k)}">Why ${esc(q.yesno?"yes":V[k].fact[2])}?</button>`).join("")}
+async function refresh(){V=await view();if(picked&&!V[picked])picked=null;$("rules").innerHTML=B.rules.map(r=>`<label class="rule ${off.has(r.id)?"off":""}"><input type="checkbox" data-r="${r.id}" ${off.has(r.id)?"":"checked"}><span><b>${esc(r.title)}</b><small>${esc(r.why)}</small></span></label>`).join("")+`<h3>What if</h3><label class="rule"><input type="checkbox" data-w ${whatIf?"checked":""}><span><b>${esc(B.what_if.title)}</b><small>${esc(B.what_if.why)}</small></span></label>`;draw();list();answer();why()}
+function pick(k){const v=V[k];if(v?.fact[0]==="answer"&&v.used.length===1)k=v.used[0];else if(v?.fact[0]==="answer"){const d=v.used.filter(u=>V[u]);picked=k;draw();list();why();return}picked=k;draw();list();why()}
+function openDoc(n,q){const d=B.docs.find(d=>d.doc===n);if(!d)return;$("docname").textContent=n;let t=esc(d.parts.map(p=>n.endsWith(".pdf")?p.text.replace(/(?<=[.]) (?=[A-Z])/g,"\n"):p.text).join("\n"));if(q){const s=esc(q).replace(/\.$/,"");t=t.replace(s,`<mark>${s}</mark>`)}$("doctext").innerHTML=t;[...$("doclist").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===n))}
+const verdict=t=>`<p style="margin:8px 0 0"><span class="tag ${t.allowed?"good":"bad"}">${t.allowed?"allowed":"held"}</span> ${esc(t.says)}${t.reasons.length?`<br><span class="dim">${t.reasons.map(esc).join("; ")}</span>`:""}</p>`;
+function fill(){$("q").innerHTML=B.questions.map(q=>`<option value="${q.id}" ${q.id===qid?"selected":""}>${esc(q.ask)}</option>`).join("");
+ const kids=c=>Object.keys(B.classes).filter(k=>c?B.classes[k].includes(c):!B.classes[k].length),li=c=>`<li>${esc(c.replace(/(?<=[a-z])(?=[A-Z])/g," "))} <span class="why">${Object.keys(B.types).filter(n=>B.types[n]===c).map(esc).join(", ")}</span>${kids(c).length?`<ul>${kids(c).map(li).join("")}</ul>`:""}</li>`;
+ $("classes").innerHTML=kids().map(li).join("");$("tries").innerHTML=B.tries.map(verdict).join("");$("held").innerHTML=B.held.map(h=>`<p style="margin:6px 0"><b>${esc(h.says)}</b><br><span class="dim">${h.reasons.map(esc).join("; ")}. Source: ${esc(h.source?.doc||"")}</span></p>`).join("")||"Nothing.";
+ $("rels").innerHTML="<tr><th>Relation</th><th>Joins</th><th>Limits</th></tr>"+Object.entries(B.relations).map(([r,s])=>`<tr><td>${esc(r)}</td><td>${s.args.map(esc).join(", ")}</td><td>${[s.one?"one value, newest wins":"",s.acyclic?"no loops":""].filter(Boolean).join(", ")}</td></tr>`).join("");
+ $("yaml").value=B.text;$("doclist").innerHTML=B.docs.map(d=>`<button class="concl" data-d="${esc(d.doc)}">${esc(d.doc)}</button>`).join("");openDoc("supply_risk_policy.pdf");results();
+ if(EMBED){$("live").hidden=$("tryown").hidden=true;$("edit").style.display="none";$("yaml").readOnly=true;$("edithint").textContent="This page is a standalone demo. In the local app you can edit this file, and it is checked before it is used."}else $("edithint").textContent="Edit classes, relations or rules. The file is checked before it is used, and the original is kept."}
+function results(){const m=B.measured,c=B.compared;if(!m){$("results").innerHTML=`<div class="card">Run <code>python -m ontologyiq measure</code> first.</div>`;return}
+ const cov=Object.entries(m.rag_coverage);let h=`<div class="card"><h2>Claude's answers, four ways</h2>`;
+ if(c){const kinds=Object.keys(Object.values(c.ways)[0].by_kind);h+=`<p class="dim">Model: ${esc(c.model)}. Facts: ${esc(c.facts)}. 24 questions, one run.</p><div class="scroll"><table><tr><th>Approach</th><th class="n">Correct</th>${kinds.map(k=>`<th class="n">${k}</th>`).join("")}<th class="n">Wrong values</th><th class="n">Median time</th></tr>${Object.values(c.ways).map(w=>`<tr><td>${esc(w.title)}</td><td class="n">${w.correct}</td>${kinds.map(k=>`<td class="n">${w.by_kind[k]}</td>`).join("")}<td class="n">${w.wrong_values}</td><td class="n">${(w.median_ms/1000).toFixed(1)} s</td></tr>`).join("")}</table></div>`}
+ else h+=`<p>This is the next step, so there are no scores yet. On a computer signed in to Claude Code, run <code>python -m ontologyiq extract</code>, then <code>python -m ontologyiq compare</code>, and the results appear here.</p>`;
+ h+=`</div><div class="two"><div class="card"><h2>Does search find all the evidence?</h2><p class="dim">Share of the 20 answerable questions where every needed line is in the passages found. Search: ${esc(m.search)}.</p><table><tr><th>Passages</th><th class="n">Lookup</th><th class="n">Multi-hop</th><th class="n">Rules</th></tr>${cov.map(([k,v])=>`<tr><td>${k}${k==m.passages?" (all)":""}</td><td class="n">${v.by_kind.lookup}</td><td class="n">${v.by_kind["multi-hop"]}</td><td class="n">${v.by_kind.rules}</td></tr>`).join("")}</table></div>
+ <div class="card"><h2>What each rule is worth</h2><p class="dim">Questions out of 18 that go wrong when one rule is off. With all rules on: ${m.rules_answer_correctly} match.</p><table>${Object.values(m.switch_one_rule_off).map(r=>`<tr><td>${esc(r.title)}</td><td class="n">${r.wrong.length}</td></tr>`).join("")}</table></div>
+ <div class="card"><h2>Words Claude has to read</h2><table>${[["rag","Traditional RAG"],["graph","Graph without rules"],["all","All documents"],["ontology","Graph with ontology rules"]].map(([k,t])=>`<tr><td>${t}</td><td class="n">${m.words_shown_to_claude[k].toLocaleString("en-US")}</td></tr>`).join("")}</table><p class="dim">This document set is small enough to read whole. The ontology way sends more, because every derived fact comes with its reason.</p></div>
+ <div class="card"><h2>How to read these results</h2><p>The rules were written from the same policy document the questions test, so 18 of 18 shows the engine works. It does not show that an ontology beats Claude. Two answerable questions (${m.questions_outside_the_ontology.join(", ")}) are outside the ontology. All data is synthetic.</p></div></div>`;$("results").innerHTML=h}
+addEventListener("change",e=>{const t=e.target;if(t.dataset.r){t.checked?off.delete(t.dataset.r):off.add(t.dataset.r);refresh()}else if("w"in t.dataset){whatIf=t.checked;refresh()}else if(t.id==="q"){qid=t.value;picked=null;answer();const k=Object.keys(V).find(k=>V[k].fact[0]==="answer"&&V[k].fact[1]===qid);k?pick(k):(draw(),list(),why())}});
+addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.t)tab(t.dataset.t);else if(t.dataset.k)pick(t.dataset.k);else if(t.dataset.doc){openDoc(t.dataset.doc,t.dataset.q);if(B.docs.some(d=>d.doc===t.dataset.doc))tab("docs")}else if(t.dataset.d)openDoc(t.dataset.d);
+ const run=async(box,f)=>{$(box).className="msg";$(box).textContent="Working…";try{$(box).innerHTML=await f()}catch(x){$(box).className="msg err";$(box).textContent=x.message}};
+ if(t.id==="go")run("said",async()=>{const q=$("own").value.trim();if(!q)throw Error("Type a question first.");const r=await post("/api/ask",{question:q,way:$("way").value,off:[...off]});return`<p class="answer">${esc((r.reply.answer||[]).join(", ")||"The material does not say")}</p>${esc(r.reply.why||"")}`});
+ if(t.id==="check")run("verdict",async()=>verdict(await post("/api/check",{fact:$("fact").value.split(",").map(s=>s.trim())})));
+ if(t.id==="saveo"||t.id==="reseto")run("omsg",async()=>{await post("/api/ontology",t.id==="reseto"?{reset:true}:{text:$("yaml").value});off.clear();await start();return"Saved. The graph was rebuilt."});
+ if(t.id==="drafto")run("omsg",async()=>{const d=await post("/api/draft",{});$("yaml").value=d.yaml;return`Draft loaded for you to review. It is not in use yet. ${d.problem?"Problem to fix: "+esc(d.problem):""}<br>${d.notes.map(esc).join("<br>")}`})});
+async function start(){B=EMBED?EMBED.base:await(await fetch("/api/base")).json();fill();await refresh();const k=Object.keys(V).find(k=>k.startsWith("at_risk|Grayfield Chemical|TP-300|Lorvik"));if(k)pick(k)}
+$("tabs").innerHTML=TABS.map(([i,t],n)=>`<button role="tab" data-t="${i}" aria-selected="${!n}">${t}</button>`).join("");start();
+</script>
+</body>
+</html>

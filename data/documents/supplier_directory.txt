@@ -1,0 +1,11 @@
+Date: 2026-08-19
+
+Supplier directory, current sources
+
+Oremark Metals supplies CW-3. Oremark Metals makes CW-3 at Ostrel Mill, next to the magnet line.
+
+Oremark Metals also supplies Casting CI-6. Oremark Metals makes Casting CI-6 at Tarrow Yard.
+
+Dunlow Castings supplies Casting CI-6. Dunlow Castings makes Casting CI-6 at Hexby Foundry.
+
+Kestmoor Electronics supplies MC-8. Kestmoor Electronics makes MC-8 at Quayle Fab.

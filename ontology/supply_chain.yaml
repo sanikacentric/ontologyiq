@@ -1,0 +1,124 @@
+# OntologyIQ: supply chain ontology for the fictional Tarnwick Pumps.
+# Three parts: what kinds of things exist, how they may relate, and what follows from that.
+name: Tarnwick supply chain
+version: 1
+today: 2027-01-15          # rules that compare dates use this, so results do not drift
+
+classes:                   # child: parent (a class with no parent is a root)
+  Organization:
+  Supplier: Organization
+  Customer: Organization
+  Site:
+  Disruption:
+  Region:
+  Certification:
+  Item:
+  Product: Item
+  Assembly: Item
+  Material: Item
+  Metal: Material
+  Electronic: Material
+  Polymer: Material
+  Elastomer: Polymer
+  PersistentFluorinatedSubstance: Material
+  Fluoropolymer: [Polymer, PersistentFluorinatedSubstance]
+
+disjoint:                  # nothing can be two of these at once
+  - [Organization, Site, Disruption, Region, Certification, Item]
+  - [Supplier, Customer]
+  - [Product, Assembly, Material]
+
+relations:                 # one: only one value per first argument; newest dated source wins
+  contains:       {args: [Item, Item], acyclic: true, says: "{0} contains {1}"}
+  supplies:       {args: [Supplier, Material], says: "{0} supplies {1}"}
+  produced_at:    {args: [Material, Supplier, Site], says: "{1} makes {0} at {2}"}
+  approved_for:   {args: [Supplier, Material, Product], says: "{0} is an approved backup for {1} in {2}"}
+  proposed_for:   {args: [Supplier, Material, Product], says: "{0} is only proposed as a backup for {1} in {2}"}
+  buys:           {args: [Customer, Product], says: "{0} buys {1}"}
+  located_in:     {args: [Customer, Region], one: true, says: "{0} is in {1}"}
+  requires_cert:  {args: [Customer, Certification], says: "{0} requires {1}"}
+  holds_cert:     {args: [Supplier, Certification, date], says: "{0} holds {1} until {2}"}
+  affects:        {args: [Disruption, Site], says: "{0} affects {1}"}
+  status:         {args: [Disruption, "active|ended"], one: true, says: "{0} is {1}"}
+  outage_weeks:   {args: [Disruption, number], one: true, min: 0, says: "{0} is expected to last {1} weeks"}
+  stock_weeks:    {args: [Material, number], one: true, min: 0, says: "Stock of {0} covers {1} weeks"}
+  restricts:      {args: [Region, class], says: "{0} restricts {1}"}
+
+rules:                     # each can be switched off in the app
+  parts_chain:
+    title: Parts inside parts
+    why: If a pump contains a kit and the kit contains a resin, the pump includes the resin.
+    clauses:
+      - {if: ["contains(?a, ?b)"], then: "includes(?a, ?b)"}
+      - {if: ["contains(?a, ?b)", "includes(?b, ?c)"], then: "includes(?a, ?c)"}
+  class_inheritance:
+    title: Class inheritance
+    why: A thing belongs to its own class and to every class above it.
+    clauses:
+      - {if: ["type(?x, ?c)", "subclass(?c, ?d)"], then: "is_a(?x, ?d)"}
+      - {if: ["is_a(?x, ?c)", "subclass(?c, ?d)"], then: "is_a(?x, ?d)"}
+  site_stoppage:
+    title: A stopped site stops its materials
+    why: While a disruption is active, a supplier cannot ship what it makes at that site.
+    clauses:
+      - {if: ["affects(?d, ?site)", "status(?d, active)", "produced_at(?m, ?s, ?site)"], then: "stopped(?m, ?s, ?d)"}
+  stock_cover:
+    title: Stock outlasts the outage
+    why: More weeks of stock than weeks of outage means the outage is not felt.
+    exception: true
+    clauses:
+      - {if: ["stock_weeks(?m, ?n)", "outage_weeks(?d, ?w)", "?n > ?w"], then: "covered(?m, ?d)"}
+  working_backup:
+    title: A working approved backup
+    why: An approved backup removes the risk, but only if the same disruption has not stopped it too.
+    exception: true
+    clauses:
+      - {if: ["approved_for(?b, ?m, ?p)", "status(?d, active)"], unless: ["stopped(?m, ?b, ?d)"], then: "has_backup(?p, ?m, ?d)"}
+  product_exposed:
+    title: Product exposed
+    why: A product is exposed if it includes a stopped material with no stock cover and no working backup.
+    clauses:
+      - if: ["includes(?p, ?m)", "type(?p, Product)", "supplies(?s, ?m)", "stopped(?m, ?s, ?d)"]
+        unless: ["covered(?m, ?d)", "has_backup(?p, ?m, ?d)"]
+        then: "exposed(?p, ?m, ?d)"
+  customer_at_risk:
+    title: Customer at risk
+    why: A customer who buys an exposed product is at risk from the same disruption.
+    clauses:
+      - {if: ["buys(?c, ?p)", "exposed(?p, ?m, ?d)"], then: "at_risk(?c, ?p, ?d)"}
+  false_backup:
+    title: False backup
+    why: A backup stopped by the same disruption as the main supplier is no backup.
+    clauses:
+      - {if: ["approved_for(?b, ?m, ?p)", "stopped(?m, ?b, ?d)", "supplies(?s, ?m)", "stopped(?m, ?s, ?d)"], then: "false_backup(?b, ?m, ?p, ?d)"}
+  restricted_sale:
+    title: Restricted sale
+    why: A region's restriction on a substance class reaches any product that includes a material of that class.
+    clauses:
+      - {if: ["located_in(?c, ?r)", "restricts(?r, ?k)", "buys(?c, ?p)", "includes(?p, ?m)", "is_a(?m, ?k)"], then: "restricted(?c, ?p, ?m, ?r)"}
+  certificate_gap:
+    title: Certificate gap
+    why: A customer's certificate requirement reaches every supplier behind the products it buys.
+    clauses:
+      - {if: ["requires_cert(?c, ?k)", "buys(?c, ?p)", "includes(?p, ?m)", "supplies(?s, ?m)", "holds_cert(?s, ?k, ?until)", "?until < @today"], then: "cert_gap(?c, ?s, ?k)"}
+  single_source:
+    title: Single source
+    why: A material with one supplier and no approved backup is single-sourced.
+    clauses:
+      - {if: ["supplies(?s, ?m)", "supplies(?t, ?m)", "?s != ?t"], then: "has_second_source(?m)"}
+      - {if: ["approved_for(?b, ?m, ?p)"], then: "has_second_source(?m)"}
+      - {if: ["supplies(?s, ?m)"], unless: ["has_second_source(?m)"], then: "single_sourced(?m, ?s)"}
+
+derived:                   # how to say what the rules conclude
+  includes: "{0} includes {1}"
+  is_a: "{0} is a {1}"
+  stopped: "{1} cannot ship {0} because of {2}"
+  covered: "Stock of {0} outlasts {1}"
+  has_backup: "{0} has a working backup for {1} during {2}"
+  exposed: "{0} is exposed through {1} to {2}"
+  at_risk: "{0} is at risk on {1} from {2}"
+  false_backup: "{0} is no real backup for {1} in {2} during {3}"
+  restricted: "{0} cannot take {1} in {3} because of {2}"
+  cert_gap: "{0} has a {2} gap at {1}"
+  has_second_source: "{0} has a second source"
+  single_sourced: "{0} depends on {1} alone"

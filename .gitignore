@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Your own edits, drafts and extractions
+workspace/
+
+# Secrets, in case any are ever placed here
+.env
+.env.*
+*.key
+*.pem
+
+.DS_Store
+.idea/
+.vscode/

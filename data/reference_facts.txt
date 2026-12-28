@@ -1,0 +1,84 @@
+# Reference facts, written by hand from the documents. Used to test the rules without Claude
+# and to score Claude's extraction.   entity: name | class      fact: relation | values | document | quote
+entity: TP-100 | Product
+entity: TP-200 | Product
+entity: TP-300 | Product
+entity: TP-400 | Product
+entity: Seal Kit SK-4 | Assembly
+entity: Seal Kit SK-7 | Assembly
+entity: Motor Unit MU-2 | Assembly
+entity: Motor Unit MU-5 | Assembly
+entity: Control Board CB-1 | Assembly
+entity: RX-9 | Fluoropolymer
+entity: RX-2 | Elastomer
+entity: MA-1 | Metal
+entity: CW-3 | Metal
+entity: Casting CI-6 | Metal
+entity: MC-8 | Electronic
+entity: Solvane Chemicals | Supplier
+entity: Veltra Magnetics | Supplier
+entity: Oremark Metals | Supplier
+entity: Dunlow Castings | Supplier
+entity: Kestmoor Electronics | Supplier
+entity: Brightpoint Polymers | Supplier
+entity: Aldera Materials | Supplier
+entity: Lorvik Plant | Site
+entity: Ostrel Mill | Site
+entity: Quayle Fab | Site
+entity: Pennard Works | Site
+entity: Tarrow Yard | Site
+entity: Hexby Foundry | Site
+entity: Ellisport Water | Customer
+entity: Lakemoor Utilities | Customer
+entity: Castell Paper | Customer
+entity: Grayfield Chemical | Customer
+entity: Norhaven Shipping | Customer
+entity: Norland | Region
+entity: Sudmark | Region
+entity: QS-70 | Certification
+entity: MarineSafe | Certification
+entity: Lorvik Fire | Disruption
+entity: Ostrel Strike | Disruption
+entity: Quayle Flood | Disruption
+supplies | Solvane Chemicals, RX-9 | solvane_supply_agreement.pdf | Solvane Chemicals supplies resin RX-9 and resin RX-2
+supplies | Solvane Chemicals, RX-2 | solvane_supply_agreement.pdf | Solvane Chemicals supplies resin RX-9 and resin RX-2
+supplies | Veltra Magnetics, MA-1 | veltra_supply_agreement.pdf | Veltra Magnetics supplies magnet alloy MA-1
+supplies | Oremark Metals, CW-3 | supplier_directory.txt | Oremark Metals supplies CW-3
+supplies | Oremark Metals, Casting CI-6 | supplier_directory.txt | Oremark Metals also supplies Casting CI-6
+supplies | Dunlow Castings, Casting CI-6 | supplier_directory.txt | Dunlow Castings supplies Casting CI-6
+supplies | Kestmoor Electronics, MC-8 | supplier_directory.txt | Kestmoor Electronics supplies MC-8
+produced_at | RX-9, Solvane Chemicals, Lorvik Plant | solvane_supply_agreement.pdf | Solvane Chemicals makes RX-9 at Lorvik Plant
+produced_at | RX-2, Solvane Chemicals, Lorvik Plant | solvane_supply_agreement.pdf | Solvane Chemicals makes RX-2 at Lorvik Plant
+produced_at | MA-1, Veltra Magnetics, Ostrel Mill | veltra_supply_agreement.pdf | Veltra Magnetics makes MA-1 at Ostrel Mill
+produced_at | CW-3, Oremark Metals, Ostrel Mill | supplier_directory.txt | Oremark Metals makes CW-3 at Ostrel Mill
+produced_at | Casting CI-6, Oremark Metals, Tarrow Yard | supplier_directory.txt | Oremark Metals makes Casting CI-6 at Tarrow Yard
+produced_at | Casting CI-6, Dunlow Castings, Hexby Foundry | supplier_directory.txt | Dunlow Castings makes Casting CI-6 at Hexby Foundry
+produced_at | MC-8, Kestmoor Electronics, Quayle Fab | supplier_directory.txt | Kestmoor Electronics makes MC-8 at Quayle Fab
+produced_at | RX-9, Brightpoint Polymers, Pennard Works | pennard_site_audit.pdf | Brightpoint Polymers makes RX-9 at Pennard Works
+produced_at | RX-9, Aldera Materials, Lorvik Plant | aldera_site_visit_note.txt | Aldera Materials makes RX-9 at Lorvik Plant
+approved_for | Brightpoint Polymers, RX-9, TP-200 | backup_qualification_record.pdf | Brightpoint Polymers is approved as a backup source of RX-9 for TP-200
+approved_for | Aldera Materials, RX-9, TP-300 | backup_qualification_record.pdf | Aldera Materials is approved as a backup source of RX-9 for TP-300
+proposed_for | Brightpoint Polymers, RX-9, TP-300 | resin_meeting_memo.txt | Brightpoint Polymers is proposed as a backup source of RX-9 for TP-300
+located_in | Grayfield Chemical, Norland | customer_profiles.txt | Grayfield Chemical is in Norland
+located_in | Castell Paper, Norland | customer_profiles.txt | Castell Paper is in Norland
+located_in | Norhaven Shipping, Norland | customer_profiles.txt | Norhaven Shipping is in Norland
+located_in | Lakemoor Utilities, Sudmark | customer_profiles.txt | Lakemoor Utilities is in Sudmark
+located_in | Ellisport Water, Sudmark | customer_profiles.txt | Ellisport Water is in Sudmark
+requires_cert | Grayfield Chemical, QS-70 | customer_profiles.txt | Grayfield Chemical requires QS-70
+requires_cert | Norhaven Shipping, MarineSafe | customer_profiles.txt | Norhaven Shipping requires MarineSafe
+requires_cert | Lakemoor Utilities, QS-70 | customer_profiles.txt | Lakemoor Utilities requires QS-70
+affects | Lorvik Fire, Lorvik Plant | lorvik_fire_notice.txt | The Lorvik Fire on 4 January affects Lorvik Plant
+affects | Ostrel Strike, Ostrel Mill | ostrel_strike_notice.txt | The Ostrel Strike affects Ostrel Mill
+affects | Quayle Flood, Quayle Fab | quayle_flood_update.txt | The Quayle Flood affects Quayle Fab
+status | Lorvik Fire, active | lorvik_fire_notice.txt | Status of the Lorvik Fire: active
+status | Ostrel Strike, active | ostrel_strike_notice.txt | Status of the Ostrel Strike: active
+status | Quayle Flood, ended | quayle_flood_update.txt | Status of the Quayle Flood: ended
+outage_weeks | Lorvik Fire, 10 | lorvik_fire_notice.txt | The Lorvik Fire outage is expected to last 10 weeks
+outage_weeks | Ostrel Strike, 3 | ostrel_strike_notice.txt | The Ostrel Strike outage is expected to last 3 weeks
+outage_weeks | Quayle Flood, 4 | quayle_flood_update.txt | The Quayle Flood outage lasted 4 weeks
+stock_weeks | MA-1, 9 | autumn_newsletter.txt | Stock of MA-1 covers 9 weeks
+restricts | Norland, PersistentFluorinatedSubstance | norland_regulation_bulletin.pdf | Norland restricts persistent fluorinated substances
+row: contains | bill_of_materials.xlsx | Parent, Contains
+row: buys | order_book.xlsx | Customer, Product
+row: stock_weeks | stock_report_january.xlsx | Material, Weeks of stock
+row: holds_cert | certificate_register.xlsx | Supplier, Certificate, Valid until

@@ -1,0 +1,11 @@
+Date: 2025-01-15
+
+Materials handbook, extract
+
+RX-9 is a fluoropolymer. It is used where seals meet strong acids.
+
+RX-2 is an elastomer. It suits clean and salt water.
+
+Fluoropolymers belong to the family of persistent fluorinated substances.
+
+MA-1 and CW-3 are metals. Casting CI-6 is a metal. MC-8 is an electronic part.
